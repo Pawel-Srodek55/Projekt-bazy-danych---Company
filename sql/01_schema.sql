@@ -409,3 +409,120 @@ ALTER TABLE [dbo].[CompanyReference]  WITH CHECK ADD  CONSTRAINT [CK_CompanyRefe
 GO
 ALTER TABLE [dbo].[CompanyReference] CHECK CONSTRAINT [CK_CompanyReference_at_least_one]
 GO
+
+--trzeci blok tabel \/
+
+USE [CompanyDB]
+GO
+/****** Object:  Table [dbo].[FinancialOrganization]    Script Date: 27.11.2026 23:57:37 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[FinancialOrganization](
+	[financial_org_id] [int] IDENTITY(1,1) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+	[name] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_FinancialOrganization] PRIMARY KEY CLUSTERED 
+(
+	[financial_org_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_permalin_5] UNIQUE NONCLUSTERED 
+(
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[FundingRound]    Script Date: 27.11.2026 23:57:37 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[FundingRound](
+	[funding_round_id] [int] IDENTITY(1,1) NOT NULL,
+	[id] [int] NULL,
+	[company_reference_id] [int] NOT NULL,
+	[round_code] [nvarchar](100) NULL,
+	[source_url] [nvarchar](2048) NULL,
+	[source_description] [nvarchar](max) NULL,
+	[raised_amount] [decimal](19, 4) NULL,
+	[raised_currency_code] [char](3) NULL,
+	[funded_year] [smallint] NULL,
+	[funded_month] [tinyint] NULL,
+	[funded_day] [tinyint] NULL,
+ CONSTRAINT [PK_FundingRound] PRIMARY KEY CLUSTERED 
+(
+	[funding_round_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[FundingRoundInvestor]    Script Date: 27.11.2026 23:57:37 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[FundingRoundInvestor](
+	[funding_round_investor_id] [int] IDENTITY(1,1) NOT NULL,
+	[funding_round_id] [int] NOT NULL,
+	[company_reference_id] [int] NULL,
+	[person_id] [int] NULL,
+	[financial_org_id] [int] NULL,
+ CONSTRAINT [PK_FundingRoundInvestor] PRIMARY KEY CLUSTERED 
+(
+	[funding_round_investor_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [FK_FundingRound_CompanyReference] FOREIGN KEY([company_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [FK_FundingRound_CompanyReference]
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [FK_FundingRoundInvestor_CompanyReference] FOREIGN KEY([company_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_CompanyReference]
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [FK_FundingRoundInvestor_FinancialOrganization] FOREIGN KEY([financial_org_id])
+REFERENCES [dbo].[FinancialOrganization] ([financial_org_id])
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_FinancialOrganization]
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [FK_FundingRoundInvestor_FundingRound] FOREIGN KEY([funding_round_id])
+REFERENCES [dbo].[FundingRound] ([funding_round_id])
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_FundingRound]
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [FK_FundingRoundInvestor_Person] FOREIGN KEY([person_id])
+REFERENCES [dbo].[Person] ([person_id])
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_Person]
+GO
+ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_dates] CHECK  (([funded_year]>=(1800) AND [funded_year]<=(2100) AND ([funded_month]>=(1) AND [funded_month]<=(12)) AND ([funded_day]>=(1) AND [funded_day]<=(31))))
+GO
+ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [CK_dates]
+GO
+ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_raised_amount_gt_0] CHECK  (([raised_amount]>=(0)))
+GO
+ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [CK_raised_amount_gt_0]
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [CK_is_one_of_three_null] CHECK  (([company_reference_id] IS NOT NULL AND [person_id] IS NULL AND [financial_org_id] IS NULL))
+GO
+ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [CK_is_one_of_three_null]
+GO
+
+USE [CompanyDB]
+
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX [UX_FundingRound_CompanyRef_Id] ON [dbo].[FundingRound]
+(
+	[company_reference_id] ASC,
+	[id] ASC
+)
+WHERE [id] IS NOT NULL
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
+
+GO
+
+

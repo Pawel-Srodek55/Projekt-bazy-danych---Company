@@ -255,3 +255,157 @@ ALTER TABLE [dbo].[Tag]  WITH CHECK ADD  CONSTRAINT [CK_Tag_Not_empty] CHECK  ((
 GO
 ALTER TABLE [dbo].[Tag] CHECK CONSTRAINT [CK_Tag_Not_empty]
 GO
+--drugi obrazek z tabelkami \/
+USE [CompanyDB]
+GO
+/****** Object:  Table [dbo].[CompanyReference]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyReference](
+	[company_reference_id] [int] IDENTITY(1,1) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+	[company_id] [char](24) NULL,
+	[external_name] [nvarchar](200) NULL,
+ CONSTRAINT [PK_CompanyReference] PRIMARY KEY CLUSTERED 
+(
+	[company_reference_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Permalink_2] UNIQUE NONCLUSTERED 
+(
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CompanyRelationship]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyRelationship](
+	[relationship_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[person_id] [int] NOT NULL,
+	[title] [nvarchar](200) NULL,
+	[is_past] [bit] NOT NULL,
+ CONSTRAINT [PK_CompanyRelationship] PRIMARY KEY CLUSTERED 
+(
+	[relationship_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Competition]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Competition](
+	[competition_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[competitor_reference_id] [int] NOT NULL,
+ CONSTRAINT [PK_Competition] PRIMARY KEY CLUSTERED 
+(
+	[competition_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Person]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Person](
+	[person_id] [int] IDENTITY(1,1) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+	[first_name] [nvarchar](200) NULL,
+	[last_name] [nvarchar](200) NULL,
+ CONSTRAINT [PK_Person] PRIMARY KEY CLUSTERED 
+(
+	[person_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_permalink] UNIQUE NONCLUSTERED 
+(
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Provider]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Provider](
+	[provider_id] [int] IDENTITY(1,1) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+	[name] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_Provider] PRIMARY KEY CLUSTERED 
+(
+	[provider_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_permalink_3] UNIQUE NONCLUSTERED 
+(
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Providership]    Script Date: 27.11.2026 23:25:11 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Providership](
+	[providership_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[provider_id] [int] NOT NULL,
+	[title] [nvarchar](200) NOT NULL,
+	[is_past] [bit] NOT NULL,
+ CONSTRAINT [PK_Providership] PRIMARY KEY CLUSTERED 
+(
+	[providership_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[CompanyRelationship] ADD  CONSTRAINT [DF_CompanyRelationship_is_past]  DEFAULT ((0)) FOR [is_past]
+GO
+ALTER TABLE [dbo].[Providership] ADD  CONSTRAINT [DF_Providership_is_past]  DEFAULT ((0)) FOR [is_past]
+GO
+ALTER TABLE [dbo].[CompanyReference]  WITH CHECK ADD  CONSTRAINT [FK_CompanyReference_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyReference] CHECK CONSTRAINT [FK_CompanyReference_Company]
+GO
+ALTER TABLE [dbo].[CompanyRelationship]  WITH CHECK ADD  CONSTRAINT [FK_CompanyRelationship_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyRelationship] CHECK CONSTRAINT [FK_CompanyRelationship_Company]
+GO
+ALTER TABLE [dbo].[CompanyRelationship]  WITH CHECK ADD  CONSTRAINT [FK_CompanyRelationship_Person] FOREIGN KEY([person_id])
+REFERENCES [dbo].[Person] ([person_id])
+GO
+ALTER TABLE [dbo].[CompanyRelationship] CHECK CONSTRAINT [FK_CompanyRelationship_Person]
+GO
+ALTER TABLE [dbo].[Competition]  WITH CHECK ADD  CONSTRAINT [FK_Competition_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Competition] CHECK CONSTRAINT [FK_Competition_Company]
+GO
+ALTER TABLE [dbo].[Competition]  WITH CHECK ADD  CONSTRAINT [FK_Competition_CompanyReference] FOREIGN KEY([competitor_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[Competition] CHECK CONSTRAINT [FK_Competition_CompanyReference]
+GO
+ALTER TABLE [dbo].[Providership]  WITH CHECK ADD  CONSTRAINT [FK_Providership_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Providership] CHECK CONSTRAINT [FK_Providership_Company]
+GO
+ALTER TABLE [dbo].[Providership]  WITH CHECK ADD  CONSTRAINT [FK_Providership_Provider] FOREIGN KEY([provider_id])
+REFERENCES [dbo].[Provider] ([provider_id])
+GO
+ALTER TABLE [dbo].[Providership] CHECK CONSTRAINT [FK_Providership_Provider]
+GO
+ALTER TABLE [dbo].[CompanyReference]  WITH CHECK ADD  CONSTRAINT [CK_CompanyReference_at_least_one] CHECK  (([company_id] IS NOT NULL AND [external_name] IS NULL OR [company_id] IS NULL AND [external_name] IS NOT NULL))
+GO
+ALTER TABLE [dbo].[CompanyReference] CHECK CONSTRAINT [CK_CompanyReference_at_least_one]
+GO

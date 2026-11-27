@@ -66,11 +66,11 @@ GO
 IF NOT EXISTS (SELECT name FROM sys.filegroups WHERE is_default=1 AND name = N'PRIMARY') ALTER DATABASE [CompanyDB] MODIFY FILEGROUP [PRIMARY] DEFAULT
 GO
 --tworzenie bazy danych /\
---Pierwsza tabelka \/ testowa do generowania skryptu, reszta będzie w 1 bloku
+--Pierwsza grupa tabelek \/
 USE [CompanyDB]
 GO
 
-/****** Object:  Table [dbo].[Company]    Script Date: 27.11.2026 18:36:31 ******/
+/****** Object:  Table [dbo].[Company]    Script Date: 27.11.2026 20:11:29 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -110,23 +110,148 @@ CREATE TABLE [dbo].[Company](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-
+/****** Object:  Table [dbo].[CompanyAlias]    Script Date: 27.11.2026 20:11:29 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyAlias](
+	[company_id] [char](24) NOT NULL,
+	[alias] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_CompanyAlias] PRIMARY KEY CLUSTERED 
+(
+	[company_id] ASC,
+	[alias] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CompanyTag]    Script Date: 27.11.2026 20:11:29 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyTag](
+	[company_id] [char](24) NOT NULL,
+	[tag_id] [int] NOT NULL,
+ CONSTRAINT [PK_CompanyTag] PRIMARY KEY CLUSTERED 
+(
+	[company_id] ASC,
+	[tag_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Office]    Script Date: 27.11.2026 20:11:29 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Office](
+	[office_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[description] [nvarchar](200) NULL,
+	[address1] [nvarchar](250) NULL,
+	[address2] [nvarchar](250) NULL,
+	[zip_code] [nvarchar](30) NULL,
+	[city] [nvarchar](200) NULL,
+	[state_code] [nvarchar](30) NULL,
+	[country_code] [char](3) NULL,
+	[latitude] [decimal](10, 7) NULL,
+	[longitude] [decimal](10, 7) NULL,
+ CONSTRAINT [PK_Office] PRIMARY KEY CLUSTERED 
+(
+	[office_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Product]    Script Date: 27.11.2026 20:11:29 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Product](
+	[product_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[name] [nvarchar](200) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+ CONSTRAINT [PK_Product] PRIMARY KEY CLUSTERED 
+(
+	[product_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Product_CompanyPermalink] UNIQUE NONCLUSTERED 
+(
+	[company_id] ASC,
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Tag]    Script Date: 27.11.2026 20:11:29 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Tag](
+	[tag_id] [int] IDENTITY(1,1) NOT NULL,
+	[tag] [nvarchar](100) NOT NULL,
+ CONSTRAINT [PK_Tag] PRIMARY KEY CLUSTERED 
+(
+	[tag_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_Tag] UNIQUE NONCLUSTERED 
+(
+	[tag_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[CompanyAlias]  WITH CHECK ADD  CONSTRAINT [FK_CompanyAlias_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyAlias] CHECK CONSTRAINT [FK_CompanyAlias_Company]
+GO
+ALTER TABLE [dbo].[CompanyTag]  WITH CHECK ADD  CONSTRAINT [FK_CompanyTag_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyTag] CHECK CONSTRAINT [FK_CompanyTag_Company]
+GO
+ALTER TABLE [dbo].[CompanyTag]  WITH CHECK ADD  CONSTRAINT [FK_CompanyTag_Tag] FOREIGN KEY([tag_id])
+REFERENCES [dbo].[Tag] ([tag_id])
+GO
+ALTER TABLE [dbo].[CompanyTag] CHECK CONSTRAINT [FK_CompanyTag_Tag]
+GO
+ALTER TABLE [dbo].[Office]  WITH CHECK ADD  CONSTRAINT [FK_Office_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Office] CHECK CONSTRAINT [FK_Office_Company]
+GO
+ALTER TABLE [dbo].[Product]  WITH CHECK ADD  CONSTRAINT [FK_Product_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Product] CHECK CONSTRAINT [FK_Product_Company]
+GO
 ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_company_id_24_bit] CHECK  ((NOT [company_id] like '%[^0-9a-fA-F]%' AND len([company_id])=(24)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_company_id_24_bit]
 GO
-
 ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_number_of_employees_bt_0] CHECK  (([number_of_employees]>=(0)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_number_of_employees_bt_0]
 GO
-
 ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_deadpooled] CHECK  ((([deadpooled_year] IS NULL OR [deadpooled_year]>=(1) AND [deadpooled_year]<=(9999)) AND ([deadpooled_month] IS NULL OR [deadpooled_month]>=(1) AND [deadpooled_month]<=(12)) AND ([deadpooled_day] IS NULL OR [deadpooled_day]>=(1) AND [deadpooled_day]<=(31)) AND ([deadpooled_month] IS NULL OR [deadpooled_year] IS NOT NULL) AND ([deadpooled_day] IS NULL OR [deadpooled_month] IS NOT NULL) AND ([deadpooled_day] IS NULL OR TRY_CAST(concat([deadpooled_year],'-',[deadpooled_month],'-',[deadpooled_day]) AS [date]) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_deadpooled]
 GO
-
 ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_founded] CHECK  ((([founded_year] IS NULL OR [founded_year]>=(1) AND [founded_year]<=(9999)) AND ([founded_month] IS NULL OR [founded_month]>=(1) AND [founded_month]<=(12)) AND ([founded_day] IS NULL OR [founded_day]>=(1) AND [founded_day]<=(31)) AND ([founded_month] IS NULL OR [founded_year] IS NOT NULL) AND ([founded_day] IS NULL OR [founded_month] IS NOT NULL) AND ([founded_day] IS NULL OR TRY_CAST(concat([founded_year],'-',[founded_month],'-',[founded_day]) AS [date]) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_founded]
+GO
+ALTER TABLE [dbo].[Office]  WITH CHECK ADD  CONSTRAINT [CK_latitude] CHECK  (([latitude]>=(-90) AND [latitude]<=(90)))
+GO
+ALTER TABLE [dbo].[Office] CHECK CONSTRAINT [CK_latitude]
+GO
+ALTER TABLE [dbo].[Office]  WITH CHECK ADD  CONSTRAINT [CK_longitude] CHECK  (([longitude]>=(-180) AND [longitude]<=(180)))
+GO
+ALTER TABLE [dbo].[Office] CHECK CONSTRAINT [CK_longitude]
+GO
+ALTER TABLE [dbo].[Tag]  WITH CHECK ADD  CONSTRAINT [CK_Tag_Not_empty] CHECK  ((len(ltrim(rtrim([tag])))>(0)))
+GO
+ALTER TABLE [dbo].[Tag] CHECK CONSTRAINT [CK_Tag_Not_empty]
 GO

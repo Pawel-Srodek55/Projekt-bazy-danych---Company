@@ -66,4 +66,67 @@ GO
 IF NOT EXISTS (SELECT name FROM sys.filegroups WHERE is_default=1 AND name = N'PRIMARY') ALTER DATABASE [CompanyDB] MODIFY FILEGROUP [PRIMARY] DEFAULT
 GO
 --tworzenie bazy danych /\
+--Pierwsza tabelka \/ testowa do generowania skryptu, reszta będzie w 1 bloku
+USE [CompanyDB]
+GO
 
+/****** Object:  Table [dbo].[Company]    Script Date: 27.11.2026 18:36:31 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Company](
+	[company_id] [char](24) NOT NULL,
+	[name] [nvarchar](200) NOT NULL,
+	[permalink] [nvarchar](200) NOT NULL,
+	[category_code] [nvarchar](100) NULL,
+	[number_of_employees] [int] NULL,
+	[description] [nvarchar](200) NULL,
+	[overview] [nvarchar](max) NULL,
+	[crunchbase_url] [nvarchar](2048) NULL,
+	[homepage_url] [nvarchar](2048) NULL,
+	[blog_url] [nvarchar](2048) NULL,
+	[blog_feed_url] [nvarchar](2048) NULL,
+	[twitter_username] [nvarchar](100) NULL,
+	[email_address] [nvarchar](320) NULL,
+	[phone_number] [nvarchar](80) NULL,
+	[founded_year] [smallint] NULL,
+	[founded_month] [tinyint] NULL,
+	[founded_day] [tinyint] NULL,
+	[deadpooled_year] [smallint] NULL,
+	[deadpooled_month] [tinyint] NULL,
+	[deadpooled_day] [tinyint] NULL,
+	[deadpooled_url] [nvarchar](2048) NULL,
+	[created_at] [datetime2](0) NULL,
+	[updated_at] [datetime2](0) NULL,
+	[total_money_raised] [nvarchar](100) NULL,
+ CONSTRAINT [PK_Company] PRIMARY KEY CLUSTERED 
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [Unique_permalink] UNIQUE NONCLUSTERED 
+(
+	[permalink] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_company_id_24_bit] CHECK  ((NOT [company_id] like '%[^0-9a-fA-F]%' AND len([company_id])=(24)))
+GO
+ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_company_id_24_bit]
+GO
+
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_number_of_employees_bt_0] CHECK  (([number_of_employees]>=(0)))
+GO
+ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_number_of_employees_bt_0]
+GO
+
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_deadpooled] CHECK  ((([deadpooled_year] IS NULL OR [deadpooled_year]>=(1) AND [deadpooled_year]<=(9999)) AND ([deadpooled_month] IS NULL OR [deadpooled_month]>=(1) AND [deadpooled_month]<=(12)) AND ([deadpooled_day] IS NULL OR [deadpooled_day]>=(1) AND [deadpooled_day]<=(31)) AND ([deadpooled_month] IS NULL OR [deadpooled_year] IS NOT NULL) AND ([deadpooled_day] IS NULL OR [deadpooled_month] IS NOT NULL) AND ([deadpooled_day] IS NULL OR TRY_CAST(concat([deadpooled_year],'-',[deadpooled_month],'-',[deadpooled_day]) AS [date]) IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_deadpooled]
+GO
+
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_founded] CHECK  ((([founded_year] IS NULL OR [founded_year]>=(1) AND [founded_year]<=(9999)) AND ([founded_month] IS NULL OR [founded_month]>=(1) AND [founded_month]<=(12)) AND ([founded_day] IS NULL OR [founded_day]>=(1) AND [founded_day]<=(31)) AND ([founded_month] IS NULL OR [founded_year] IS NOT NULL) AND ([founded_day] IS NULL OR [founded_month] IS NOT NULL) AND ([founded_day] IS NULL OR TRY_CAST(concat([founded_year],'-',[founded_month],'-',[founded_day]) AS [date]) IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_founded]
+GO

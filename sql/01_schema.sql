@@ -525,4 +525,131 @@ WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNOR
 
 GO
 
+--czwarty blok tabel \/
 
+USE [CompanyDB]
+GO
+/****** Object:  Table [dbo].[Acquisition]    Script Date: 28.11.2026 11:40:30 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Acquisition](
+	[acquisition_id] [int] IDENTITY(1,1) NOT NULL,
+	[source_kind] [varchar](12) NOT NULL,
+	[acquiring_reference_id] [int] NOT NULL,
+	[price_amount] [decimal](19, 4) NULL,
+	[price_currency_code] [char](3) NULL,
+	[term_code] [nvarchar](80) NULL,
+	[source_url] [nvarchar](2048) NULL,
+	[source_description] [nvarchar](max) NULL,
+	[acquired_year] [smallint] NULL,
+	[acquired_month] [tinyint] NULL,
+	[acquired_day] [tinyint] NULL,
+	[acquired_reference_id] [int] NOT NULL,
+ CONSTRAINT [PK_Acquisition] PRIMARY KEY CLUSTERED 
+(
+	[acquisition_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[IPO]    Script Date: 28.11.2026 11:40:30 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[IPO](
+	[company_id] [char](24) NOT NULL,
+	[valuation_amount] [decimal](19, 4) NULL,
+	[valuation_currency_code] [char](3) NULL,
+	[stock_symbol] [nvarchar](100) NULL,
+	[pub_year] [smallint] NULL,
+	[pub_month] [tinyint] NULL,
+	[pub_day] [tinyint] NULL,
+ CONSTRAINT [PK_IPO] PRIMARY KEY CLUSTERED 
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_IPO] UNIQUE NONCLUSTERED 
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Milestone]    Script Date: 28.11.2026 11:40:30 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Milestone](
+	[milestone_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[id] [int] NOT NULL,
+	[stoneable_reference_id] [int] NOT NULL,
+	[description] [nvarchar](max) NULL,
+	[source_url] [nvarchar](2048) NULL,
+	[source_text] [nvarchar](max) NULL,
+	[source_description] [nvarchar](max) NULL,
+	[stoned_year] [smallint] NULL,
+	[stoned_month] [tinyint] NULL,
+	[stoned_day] [tinyint] NULL,
+ CONSTRAINT [PK_Milestone] PRIMARY KEY CLUSTERED 
+(
+	[milestone_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+ CONSTRAINT [UQ_company_id_id] UNIQUE NONCLUSTERED 
+(
+	[company_id] ASC,
+	[id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [FK_Acquisition_CompanyReference] FOREIGN KEY([acquiring_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [FK_Acquisition_CompanyReference]
+GO
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [FK_Acquisition_CompanyReference1] FOREIGN KEY([acquired_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [FK_Acquisition_CompanyReference1]
+GO
+ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [FK_IPO_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[IPO] CHECK CONSTRAINT [FK_IPO_Company]
+GO
+ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [FK_Milestone_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [FK_Milestone_Company]
+GO
+ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [FK_Milestone_CompanyReference] FOREIGN KEY([stoneable_reference_id])
+REFERENCES [dbo].[CompanyReference] ([company_reference_id])
+GO
+ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [FK_Milestone_CompanyReference]
+GO
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_data_validation] CHECK  ((([acquired_year] IS NULL OR [acquired_year]>=(1) AND [acquired_year]<=(9999)) AND ([acquired_month] IS NULL OR [acquired_month]>=(1) AND [acquired_month]<=(12)) AND ([acquired_day] IS NULL OR [acquired_day]>=(1) AND [acquired_day]<=(31)) AND ([acquired_month] IS NULL OR [acquired_year] IS NOT NULL) AND ([acquired_day] IS NULL OR [acquired_month] IS NOT NULL) AND ([acquired_day] IS NULL OR TRY_CAST(concat([acquired_year],'-',[acquired_month],'-',[acquired_day]) AS [date]) IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [CK_Acquisition_data_validation]
+GO
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_price_amount] CHECK  (([price_amount]>=(0)))
+GO
+ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [CK_Acquisition_price_amount]
+GO
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_source_kind] CHECK  (([source_kind]='acquisition' OR [source_kind]='acquisitions'))
+GO
+ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [CK_Acquisition_source_kind]
+GO
+ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [CK_IPO_date_validation] CHECK  ((([pub_year] IS NULL OR [pub_year]>=(1) AND [pub_year]<=(9999)) AND ([pub_month] IS NULL OR [pub_month]>=(1) AND [pub_month]<=(12)) AND ([pub_day] IS NULL OR [pub_day]>=(1) AND [pub_day]<=(31)) AND ([pub_month] IS NULL OR [pub_year] IS NOT NULL) AND ([pub_day] IS NULL OR [pub_month] IS NOT NULL) AND ([pub_day] IS NULL OR TRY_CAST(concat([pub_year],'-',[pub_month],'-',[pub_day]) AS [date]) IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[IPO] CHECK CONSTRAINT [CK_IPO_date_validation]
+GO
+ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [CK_IPO_valuation_amount_gt_0] CHECK  (([valuation_amount]>=(0)))
+GO
+ALTER TABLE [dbo].[IPO] CHECK CONSTRAINT [CK_IPO_valuation_amount_gt_0]
+GO
+ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [CK_Milestone_date_validation] CHECK  ((([stoned_year] IS NULL OR [stoned_year]>=(1) AND [stoned_year]<=(9999)) AND ([stoned_month] IS NULL OR [stoned_month]>=(1) AND [stoned_month]<=(12)) AND ([stoned_day] IS NULL OR [stoned_day]>=(1) AND [stoned_day]<=(31)) AND ([stoned_month] IS NULL OR [stoned_year] IS NOT NULL) AND ([stoned_day] IS NULL OR [stoned_month] IS NOT NULL) AND ([stoned_day] IS NULL OR TRY_CAST(concat([stoned_year],'-',[stoned_month],'-',[stoned_day]) AS [date]) IS NOT NULL)))
+GO
+ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [CK_Milestone_date_validation]
+GO

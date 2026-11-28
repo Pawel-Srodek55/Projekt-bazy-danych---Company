@@ -653,3 +653,141 @@ ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [CK_Milestone_date_val
 GO
 ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [CK_Milestone_date_validation]
 GO
+
+--piąty blok tabel \/
+
+USE [CompanyDB]
+GO
+/****** Object:  Table [dbo].[CompanyImage]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyImage](
+	[company_id] [char](24) NOT NULL,
+	[attribution] [nvarchar](max) NULL,
+ CONSTRAINT [PK_CompanyImage] PRIMARY KEY CLUSTERED 
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[CompanyImageSize]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CompanyImageSize](
+	[image_size_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[width] [int] NOT NULL,
+	[height] [int] NOT NULL,
+	[path] [nvarchar](2048) NOT NULL,
+ CONSTRAINT [PK_CompanyImageSize] PRIMARY KEY CLUSTERED 
+(
+	[image_size_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ExternalLink]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ExternalLink](
+	[external_link_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[external_url] [nvarchar](2048) NOT NULL,
+	[title] [nvarchar](200) NULL,
+ CONSTRAINT [PK_ExternalLink] PRIMARY KEY CLUSTERED 
+(
+	[external_link_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[Screenshot]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[Screenshot](
+	[screenshot_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[attribution] [nvarchar](max) NULL,
+ CONSTRAINT [PK_Screenshot] PRIMARY KEY CLUSTERED 
+(
+	[screenshot_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[ScreenshotSize]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[ScreenshotSize](
+	[screenshot_size_id] [int] IDENTITY(1,1) NOT NULL,
+	[screenshot_id] [int] NOT NULL,
+	[width] [int] NOT NULL,
+	[height] [int] NOT NULL,
+	[path] [nvarchar](2048) NOT NULL,
+ CONSTRAINT [PK_ScreenshotSize] PRIMARY KEY CLUSTERED 
+(
+	[screenshot_size_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[VideoEmbed]    Script Date: 28.11.2026 12:20:33 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[VideoEmbed](
+	[video_embed_id] [int] IDENTITY(1,1) NOT NULL,
+	[company_id] [char](24) NOT NULL,
+	[embed_code] [nvarchar](max) NOT NULL,
+	[description] [nvarchar](max) NULL,
+ CONSTRAINT [PK_VideoEmbed] PRIMARY KEY CLUSTERED 
+(
+	[video_embed_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[CompanyImage]  WITH CHECK ADD  CONSTRAINT [FK_CompanyImage_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyImage] CHECK CONSTRAINT [FK_CompanyImage_Company]
+GO
+ALTER TABLE [dbo].[CompanyImageSize]  WITH CHECK ADD  CONSTRAINT [FK_CompanyImageSize_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[CompanyImageSize] CHECK CONSTRAINT [FK_CompanyImageSize_Company]
+GO
+ALTER TABLE [dbo].[ExternalLink]  WITH CHECK ADD  CONSTRAINT [FK_ExternalLink_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[ExternalLink] CHECK CONSTRAINT [FK_ExternalLink_Company]
+GO
+ALTER TABLE [dbo].[Screenshot]  WITH CHECK ADD  CONSTRAINT [FK_Screenshot_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[Screenshot] CHECK CONSTRAINT [FK_Screenshot_Company]
+GO
+ALTER TABLE [dbo].[ScreenshotSize]  WITH CHECK ADD  CONSTRAINT [FK_ScreenshotSize_Screenshot] FOREIGN KEY([screenshot_id])
+REFERENCES [dbo].[Screenshot] ([screenshot_id])
+GO
+ALTER TABLE [dbo].[ScreenshotSize] CHECK CONSTRAINT [FK_ScreenshotSize_Screenshot]
+GO
+ALTER TABLE [dbo].[VideoEmbed]  WITH CHECK ADD  CONSTRAINT [FK_VideoEmbed_Company] FOREIGN KEY([company_id])
+REFERENCES [dbo].[Company] ([company_id])
+GO
+ALTER TABLE [dbo].[VideoEmbed] CHECK CONSTRAINT [FK_VideoEmbed_Company]
+GO
+ALTER TABLE [dbo].[CompanyImageSize]  WITH CHECK ADD  CONSTRAINT [CK_CompanyImageSize_width_height_g_0] CHECK  (([width]>(0) AND [height]>(0)))
+GO
+ALTER TABLE [dbo].[CompanyImageSize] CHECK CONSTRAINT [CK_CompanyImageSize_width_height_g_0]
+GO
+ALTER TABLE [dbo].[ScreenshotSize]  WITH CHECK ADD  CONSTRAINT [CK_ScreenshotSize_width_height_g_0] CHECK  (([width]>(0) AND [height]>(0)))
+GO
+ALTER TABLE [dbo].[ScreenshotSize] CHECK CONSTRAINT [CK_ScreenshotSize_width_height_g_0]
+GO

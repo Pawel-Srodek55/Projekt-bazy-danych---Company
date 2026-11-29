@@ -1,75 +1,9 @@
 CREATE DATABASE [CompanyDB]
- CONTAINMENT = NONE
- ON  PRIMARY 
-( NAME = N'CompanyDB', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL15.MSSQLSERVER\MSSQL\DATA\CompanyDB.mdf' , SIZE = 8192KB , FILEGROWTH = 65536KB )
- LOG ON 
-( NAME = N'CompanyDB_log', FILENAME = N'C:\Program Files\Microsoft SQL Server\MSSQL15.MSSQLSERVER\MSSQL\DATA\CompanyDB_log.ldf' , SIZE = 8192KB , FILEGROWTH = 65536KB )
 GO
-ALTER DATABASE [CompanyDB] SET COMPATIBILITY_LEVEL = 150
-GO
-ALTER DATABASE [CompanyDB] SET ANSI_NULL_DEFAULT OFF 
-GO
-ALTER DATABASE [CompanyDB] SET ANSI_NULLS OFF 
-GO
-ALTER DATABASE [CompanyDB] SET ANSI_PADDING OFF 
-GO
-ALTER DATABASE [CompanyDB] SET ANSI_WARNINGS OFF 
-GO
-ALTER DATABASE [CompanyDB] SET ARITHABORT OFF 
-GO
-ALTER DATABASE [CompanyDB] SET AUTO_CLOSE OFF 
-GO
-ALTER DATABASE [CompanyDB] SET AUTO_SHRINK OFF 
-GO
-ALTER DATABASE [CompanyDB] SET AUTO_CREATE_STATISTICS ON(INCREMENTAL = OFF)
-GO
-ALTER DATABASE [CompanyDB] SET AUTO_UPDATE_STATISTICS ON 
-GO
-ALTER DATABASE [CompanyDB] SET CURSOR_CLOSE_ON_COMMIT OFF 
-GO
-ALTER DATABASE [CompanyDB] SET CURSOR_DEFAULT  GLOBAL 
-GO
-ALTER DATABASE [CompanyDB] SET CONCAT_NULL_YIELDS_NULL OFF 
-GO
-ALTER DATABASE [CompanyDB] SET NUMERIC_ROUNDABORT OFF 
-GO
-ALTER DATABASE [CompanyDB] SET QUOTED_IDENTIFIER OFF 
-GO
-ALTER DATABASE [CompanyDB] SET RECURSIVE_TRIGGERS OFF 
-GO
-ALTER DATABASE [CompanyDB] SET  DISABLE_BROKER 
-GO
-ALTER DATABASE [CompanyDB] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
-GO
-ALTER DATABASE [CompanyDB] SET DATE_CORRELATION_OPTIMIZATION OFF 
-GO
-ALTER DATABASE [CompanyDB] SET PARAMETERIZATION SIMPLE 
-GO
-ALTER DATABASE [CompanyDB] SET READ_COMMITTED_SNAPSHOT OFF 
-GO
-ALTER DATABASE [CompanyDB] SET  READ_WRITE 
-GO
-ALTER DATABASE [CompanyDB] SET RECOVERY FULL 
-GO
-ALTER DATABASE [CompanyDB] SET  MULTI_USER 
-GO
-ALTER DATABASE [CompanyDB] SET PAGE_VERIFY CHECKSUM  
-GO
-ALTER DATABASE [CompanyDB] SET TARGET_RECOVERY_TIME = 60 SECONDS 
-GO
-ALTER DATABASE [CompanyDB] SET DELAYED_DURABILITY = DISABLED 
-GO
-ALTER DATABASE [CompanyDB] SET ACCELERATED_DATABASE_RECOVERY = OFF  
-GO
-USE [CompanyDB]
-GO
-IF NOT EXISTS (SELECT name FROM sys.filegroups WHERE is_default=1 AND name = N'PRIMARY') ALTER DATABASE [CompanyDB] MODIFY FILEGROUP [PRIMARY] DEFAULT
-GO
---tworzenie bazy danych /\
---Pierwsza grupa tabelek \/
 USE [CompanyDB]
 GO
 
+--Pierwsza grupa tabelek \/
 /****** Object:  Table [dbo].[Company]    Script Date: 27.11.2026 20:11:29 ******/
 SET ANSI_NULLS ON
 GO
@@ -198,7 +132,7 @@ CREATE TABLE [dbo].[Tag](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
  CONSTRAINT [UQ_Tag] UNIQUE NONCLUSTERED 
 (
-	[tag_id] ASC
+	[tag] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
@@ -255,6 +189,7 @@ ALTER TABLE [dbo].[Tag]  WITH CHECK ADD  CONSTRAINT [CK_Tag_Not_empty] CHECK  ((
 GO
 ALTER TABLE [dbo].[Tag] CHECK CONSTRAINT [CK_Tag_Not_empty]
 GO
+
 --drugi obrazek z tabelkami \/
 USE [CompanyDB]
 GO
@@ -358,7 +293,7 @@ CREATE TABLE [dbo].[Providership](
 	[providership_id] [int] IDENTITY(1,1) NOT NULL,
 	[company_id] [char](24) NOT NULL,
 	[provider_id] [int] NOT NULL,
-	[title] [nvarchar](200) NOT NULL,
+	[title] [nvarchar](200) NULL,
 	[is_past] [bit] NOT NULL,
  CONSTRAINT [PK_Providership] PRIMARY KEY CLUSTERED 
 (
@@ -411,7 +346,6 @@ ALTER TABLE [dbo].[CompanyReference] CHECK CONSTRAINT [CK_CompanyReference_at_le
 GO
 
 --trzeci blok tabel \/
-
 USE [CompanyDB]
 GO
 /****** Object:  Table [dbo].[FinancialOrganization]    Script Date: 27.11.2026 23:57:37 ******/
@@ -498,7 +432,7 @@ REFERENCES [dbo].[Person] ([person_id])
 GO
 ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_Person]
 GO
-ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_dates] CHECK  (([funded_year]>=(1800) AND [funded_year]<=(2100) AND ([funded_month]>=(1) AND [funded_month]<=(12)) AND ([funded_day]>=(1) AND [funded_day]<=(31))))
+ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_dates] CHECK  ((([funded_year] IS NULL OR [funded_year]>=(1) AND [funded_year]<=(9999)) AND ([funded_month] IS NULL OR [funded_month]>=(1) AND [funded_month]<=(12)) AND ([funded_day] IS NULL OR [funded_day]>=(1) AND [funded_day]<=(31)) AND ([funded_month] IS NULL OR [funded_year] IS NOT NULL) AND ([funded_day] IS NULL OR [funded_month] IS NOT NULL) AND ([funded_day] IS NULL OR TRY_CAST(concat([funded_year],'-',[funded_month],'-',[funded_day]) AS [date]) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [CK_dates]
 GO
@@ -506,13 +440,12 @@ ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_raised_amount_g
 GO
 ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [CK_raised_amount_gt_0]
 GO
-ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [CK_is_one_of_three_null] CHECK  (([company_reference_id] IS NOT NULL AND [person_id] IS NULL AND [financial_org_id] IS NULL))
+ALTER TABLE [dbo].[FundingRoundInvestor]  WITH CHECK ADD  CONSTRAINT [CK_is_one_of_three_null] CHECK  ((([company_reference_id] IS NOT NULL AND [person_id] IS NULL AND [financial_org_id] IS NULL) OR ([company_reference_id] IS NULL AND [person_id] IS NOT NULL AND [financial_org_id] IS NULL) OR ([company_reference_id] IS NULL AND [person_id] IS NULL AND [financial_org_id] IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [CK_is_one_of_three_null]
 GO
 
 USE [CompanyDB]
-
 GO
 
 CREATE UNIQUE NONCLUSTERED INDEX [UX_FundingRound_CompanyRef_Id] ON [dbo].[FundingRound]
@@ -522,11 +455,9 @@ CREATE UNIQUE NONCLUSTERED INDEX [UX_FundingRound_CompanyRef_Id] ON [dbo].[Fundi
 )
 WHERE [id] IS NOT NULL
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
-
 GO
 
 --czwarty blok tabel \/
-
 USE [CompanyDB]
 GO
 /****** Object:  Table [dbo].[Acquisition]    Script Date: 28.11.2026 11:40:30 ******/
@@ -655,7 +586,6 @@ ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [CK_Milestone_date_validation]
 GO
 
 --piąty blok tabel \/
-
 USE [CompanyDB]
 GO
 /****** Object:  Table [dbo].[CompanyImage]    Script Date: 28.11.2026 12:20:33 ******/
@@ -758,10 +688,10 @@ REFERENCES [dbo].[Company] ([company_id])
 GO
 ALTER TABLE [dbo].[CompanyImage] CHECK CONSTRAINT [FK_CompanyImage_Company]
 GO
-ALTER TABLE [dbo].[CompanyImageSize]  WITH CHECK ADD  CONSTRAINT [FK_CompanyImageSize_Company] FOREIGN KEY([company_id])
-REFERENCES [dbo].[Company] ([company_id])
+ALTER TABLE [dbo].[CompanyImageSize]  WITH CHECK ADD  CONSTRAINT [FK_CompanyImageSize_CompanyImage] FOREIGN KEY([company_id])
+REFERENCES [dbo].[CompanyImage] ([company_id])
 GO
-ALTER TABLE [dbo].[CompanyImageSize] CHECK CONSTRAINT [FK_CompanyImageSize_Company]
+ALTER TABLE [dbo].[CompanyImageSize] CHECK CONSTRAINT [FK_CompanyImageSize_CompanyImage]
 GO
 ALTER TABLE [dbo].[ExternalLink]  WITH CHECK ADD  CONSTRAINT [FK_ExternalLink_Company] FOREIGN KEY([company_id])
 REFERENCES [dbo].[Company] ([company_id])

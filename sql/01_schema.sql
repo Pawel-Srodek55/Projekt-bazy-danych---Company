@@ -169,11 +169,11 @@ ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_number_of_employees_
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_number_of_employees_bt_0]
 GO
-ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_deadpooled] CHECK  ((([deadpooled_year] IS NULL OR [deadpooled_year]>=(1) AND [deadpooled_year]<=(9999)) AND ([deadpooled_month] IS NULL OR [deadpooled_month]>=(1) AND [deadpooled_month]<=(12)) AND ([deadpooled_day] IS NULL OR [deadpooled_day]>=(1) AND [deadpooled_day]<=(31)) AND ([deadpooled_month] IS NULL OR [deadpooled_year] IS NOT NULL) AND ([deadpooled_day] IS NULL OR [deadpooled_month] IS NOT NULL) AND ([deadpooled_day] IS NULL OR TRY_CAST(concat([deadpooled_year],'-',[deadpooled_month],'-',[deadpooled_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_deadpooled] CHECK  ((([deadpooled_year] IS NULL OR [deadpooled_year]>=(1) AND [deadpooled_year]<=(9999)) AND ([deadpooled_month] IS NULL OR [deadpooled_month]>=(1) AND [deadpooled_month]<=(12)) AND ([deadpooled_day] IS NULL OR [deadpooled_day]>=(1) AND [deadpooled_day]<=(31)) AND ([deadpooled_month] IS NULL OR [deadpooled_year] IS NOT NULL) AND ([deadpooled_day] IS NULL OR [deadpooled_month] IS NOT NULL) AND ([deadpooled_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [deadpooled_year]), 4), RIGHT(CONCAT('00', [deadpooled_month]), 2), RIGHT(CONCAT('00', [deadpooled_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_deadpooled]
 GO
-ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_founded] CHECK  ((([founded_year] IS NULL OR [founded_year]>=(1) AND [founded_year]<=(9999)) AND ([founded_month] IS NULL OR [founded_month]>=(1) AND [founded_month]<=(12)) AND ([founded_day] IS NULL OR [founded_day]>=(1) AND [founded_day]<=(31)) AND ([founded_month] IS NULL OR [founded_year] IS NOT NULL) AND ([founded_day] IS NULL OR [founded_month] IS NOT NULL) AND ([founded_day] IS NULL OR TRY_CAST(concat([founded_year],'-',[founded_month],'-',[founded_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[Company]  WITH CHECK ADD  CONSTRAINT [CK_validation_founded] CHECK  ((([founded_year] IS NULL OR [founded_year]>=(1) AND [founded_year]<=(9999)) AND ([founded_month] IS NULL OR [founded_month]>=(1) AND [founded_month]<=(12)) AND ([founded_day] IS NULL OR [founded_day]>=(1) AND [founded_day]<=(31)) AND ([founded_month] IS NULL OR [founded_year] IS NOT NULL) AND ([founded_day] IS NULL OR [founded_month] IS NOT NULL) AND ([founded_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [founded_year]), 4), RIGHT(CONCAT('00', [founded_month]), 2), RIGHT(CONCAT('00', [founded_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Company] CHECK CONSTRAINT [CK_validation_founded]
 GO
@@ -432,7 +432,7 @@ REFERENCES [dbo].[Person] ([person_id])
 GO
 ALTER TABLE [dbo].[FundingRoundInvestor] CHECK CONSTRAINT [FK_FundingRoundInvestor_Person]
 GO
-ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_dates] CHECK  ((([funded_year] IS NULL OR [funded_year]>=(1) AND [funded_year]<=(9999)) AND ([funded_month] IS NULL OR [funded_month]>=(1) AND [funded_month]<=(12)) AND ([funded_day] IS NULL OR [funded_day]>=(1) AND [funded_day]<=(31)) AND ([funded_month] IS NULL OR [funded_year] IS NOT NULL) AND ([funded_day] IS NULL OR [funded_month] IS NOT NULL) AND ([funded_day] IS NULL OR TRY_CAST(concat([funded_year],'-',[funded_month],'-',[funded_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[FundingRound]  WITH CHECK ADD  CONSTRAINT [CK_dates] CHECK  ((([funded_year] IS NULL OR [funded_year]>=(1) AND [funded_year]<=(9999)) AND ([funded_month] IS NULL OR [funded_month]>=(1) AND [funded_month]<=(12)) AND ([funded_day] IS NULL OR [funded_day]>=(1) AND [funded_day]<=(31)) AND ([funded_month] IS NULL OR [funded_year] IS NOT NULL) AND ([funded_day] IS NULL OR [funded_month] IS NOT NULL) AND ([funded_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [funded_year]), 4), RIGHT(CONCAT('00', [funded_month]), 2), RIGHT(CONCAT('00', [funded_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[FundingRound] CHECK CONSTRAINT [CK_dates]
 GO
@@ -560,7 +560,7 @@ REFERENCES [dbo].[CompanyReference] ([company_reference_id])
 GO
 ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [FK_Milestone_CompanyReference]
 GO
-ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_data_validation] CHECK  ((([acquired_year] IS NULL OR [acquired_year]>=(1) AND [acquired_year]<=(9999)) AND ([acquired_month] IS NULL OR [acquired_month]>=(1) AND [acquired_month]<=(12)) AND ([acquired_day] IS NULL OR [acquired_day]>=(1) AND [acquired_day]<=(31)) AND ([acquired_month] IS NULL OR [acquired_year] IS NOT NULL) AND ([acquired_day] IS NULL OR [acquired_month] IS NOT NULL) AND ([acquired_day] IS NULL OR TRY_CAST(concat([acquired_year],'-',[acquired_month],'-',[acquired_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_data_validation] CHECK  ((([acquired_year] IS NULL OR [acquired_year]>=(1) AND [acquired_year]<=(9999)) AND ([acquired_month] IS NULL OR [acquired_month]>=(1) AND [acquired_month]<=(12)) AND ([acquired_day] IS NULL OR [acquired_day]>=(1) AND [acquired_day]<=(31)) AND ([acquired_month] IS NULL OR [acquired_year] IS NOT NULL) AND ([acquired_day] IS NULL OR [acquired_month] IS NOT NULL) AND ([acquired_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [acquired_year]), 4), RIGHT(CONCAT('00', [acquired_month]), 2), RIGHT(CONCAT('00', [acquired_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [CK_Acquisition_data_validation]
 GO
@@ -572,7 +572,7 @@ ALTER TABLE [dbo].[Acquisition]  WITH CHECK ADD  CONSTRAINT [CK_Acquisition_sour
 GO
 ALTER TABLE [dbo].[Acquisition] CHECK CONSTRAINT [CK_Acquisition_source_kind]
 GO
-ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [CK_IPO_date_validation] CHECK  ((([pub_year] IS NULL OR [pub_year]>=(1) AND [pub_year]<=(9999)) AND ([pub_month] IS NULL OR [pub_month]>=(1) AND [pub_month]<=(12)) AND ([pub_day] IS NULL OR [pub_day]>=(1) AND [pub_day]<=(31)) AND ([pub_month] IS NULL OR [pub_year] IS NOT NULL) AND ([pub_day] IS NULL OR [pub_month] IS NOT NULL) AND ([pub_day] IS NULL OR TRY_CAST(concat([pub_year],'-',[pub_month],'-',[pub_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [CK_IPO_date_validation] CHECK  ((([pub_year] IS NULL OR [pub_year]>=(1) AND [pub_year]<=(9999)) AND ([pub_month] IS NULL OR [pub_month]>=(1) AND [pub_month]<=(12)) AND ([pub_day] IS NULL OR [pub_day]>=(1) AND [pub_day]<=(31)) AND ([pub_month] IS NULL OR [pub_year] IS NOT NULL) AND ([pub_day] IS NULL OR [pub_month] IS NOT NULL) AND ([pub_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [pub_year]), 4), RIGHT(CONCAT('00', [pub_month]), 2), RIGHT(CONCAT('00', [pub_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[IPO] CHECK CONSTRAINT [CK_IPO_date_validation]
 GO
@@ -580,7 +580,7 @@ ALTER TABLE [dbo].[IPO]  WITH CHECK ADD  CONSTRAINT [CK_IPO_valuation_amount_gt_
 GO
 ALTER TABLE [dbo].[IPO] CHECK CONSTRAINT [CK_IPO_valuation_amount_gt_0]
 GO
-ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [CK_Milestone_date_validation] CHECK  ((([stoned_year] IS NULL OR [stoned_year]>=(1) AND [stoned_year]<=(9999)) AND ([stoned_month] IS NULL OR [stoned_month]>=(1) AND [stoned_month]<=(12)) AND ([stoned_day] IS NULL OR [stoned_day]>=(1) AND [stoned_day]<=(31)) AND ([stoned_month] IS NULL OR [stoned_year] IS NOT NULL) AND ([stoned_day] IS NULL OR [stoned_month] IS NOT NULL) AND ([stoned_day] IS NULL OR TRY_CAST(concat([stoned_year],'-',[stoned_month],'-',[stoned_day]) AS [date]) IS NOT NULL)))
+ALTER TABLE [dbo].[Milestone]  WITH CHECK ADD  CONSTRAINT [CK_Milestone_date_validation] CHECK  ((([stoned_year] IS NULL OR [stoned_year]>=(1) AND [stoned_year]<=(9999)) AND ([stoned_month] IS NULL OR [stoned_month]>=(1) AND [stoned_month]<=(12)) AND ([stoned_day] IS NULL OR [stoned_day]>=(1) AND [stoned_day]<=(31)) AND ([stoned_month] IS NULL OR [stoned_year] IS NOT NULL) AND ([stoned_day] IS NULL OR [stoned_month] IS NOT NULL) AND ([stoned_day] IS NULL OR TRY_CONVERT(date, CONCAT(RIGHT(CONCAT('0000', [stoned_year]), 4), RIGHT(CONCAT('00', [stoned_month]), 2), RIGHT(CONCAT('00', [stoned_day]), 2)), 112) IS NOT NULL)))
 GO
 ALTER TABLE [dbo].[Milestone] CHECK CONSTRAINT [CK_Milestone_date_validation]
 GO

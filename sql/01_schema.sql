@@ -773,3 +773,33 @@ EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o f
 GO
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden link zewnętrzny dotyczący firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'ExternalLink'
 GO
+
+USE [CompanyDB]
+
+GO
+
+SET ANSI_PADDING ON
+
+
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Office_CompanyId] ON [dbo].[Office]
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
+
+GO
+
+USE [CompanyDB]
+
+GO
+
+CREATE NONCLUSTERED INDEX [IX_FundingRoundInvestor_FundingRoundId] ON [dbo].[FundingRoundInvestor]
+(
+	[funding_round_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
+
+GO
+
+
+

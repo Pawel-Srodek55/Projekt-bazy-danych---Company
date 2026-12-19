@@ -721,3 +721,85 @@ ALTER TABLE [dbo].[ScreenshotSize]  WITH CHECK ADD  CONSTRAINT [CK_ScreenshotSiz
 GO
 ALTER TABLE [dbo].[ScreenshotSize] CHECK CONSTRAINT [CK_ScreenshotSize_width_height_g_0]
 GO
+
+USE [CompanyDB]
+GO
+
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wiersz na pełny dokument firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Company'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wiersz na biuro z listy offices.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Office'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wiersz na produkt z listy products.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Product'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wiersz na alternatywną nazwę firmy, jeżeli źródło ją poda.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyAlias'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Łączy firmę z przypisanym jej tagiem.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyTag'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Słownik różnych etykiet tematycznych.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Tag'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jedna osoba rozpoznana przez permalink w powiązaniach lub wśród inwestorów.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Person'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o roli osoby w danej firmie.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyRelationship'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Rejestr identyfikatorów tekstowych firm używanych w odwołaniach.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyReference'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o konkurencie w dokumencie danej firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Competition'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Słownik dostawców usług wymienionych w dokumentach.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Provider'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o usługach danego dostawcy dla konkretnej firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Providership'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Słownik instytucji finansowych inwestujących w rundach.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'FinancialOrganization'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jedna runda finansowania opisana przez firmę finansowaną lub inwestora.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'FundingRound'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o udziale inwestora w rundzie.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'FundingRoundInvestor'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden źródłowy wpis o przejęciu wraz ze wskazaniem obu stron.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Acquisition'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Informacja o wejściu firmy na giełdę. Firma ma najwyżej jeden taki wpis.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'IPO'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden kamień milowy zapisany w dokumencie firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Milestone'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Główny obraz firmy opisany przez obiekt image.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyImage'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden dostępny wariant rozmiaru głównego obrazu.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'CompanyImageSize'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden zrzut ekranu powiązany z firmą.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'Screenshot'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden dostępny wariant rozmiaru zrzutu ekranu.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'ScreenshotSize'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden wpis o filmie osadzonym w profilu firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'VideoEmbed'
+GO
+EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'Jeden link zewnętrzny dotyczący firmy.' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'ExternalLink'
+GO
+
+USE [CompanyDB]
+
+GO
+
+SET ANSI_PADDING ON
+
+
+GO
+
+CREATE NONCLUSTERED INDEX [IX_Office_CompanyId] ON [dbo].[Office]
+(
+	[company_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
+
+GO
+
+USE [CompanyDB]
+
+GO
+
+CREATE NONCLUSTERED INDEX [IX_FundingRoundInvestor_FundingRoundId] ON [dbo].[FundingRoundInvestor]
+(
+	[funding_round_id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF)
+
+GO
+
+
+
